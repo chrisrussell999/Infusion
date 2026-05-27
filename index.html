@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dosage Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .calculator-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .calculator-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-with-unit {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-with-unit input {
+            flex: 1;
+        }
+
+        .input-with-unit select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%);
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .result-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .calculator-section {
+            display: none;
+        }
+
+        .calculator-section.active {
+            display: block;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        .info-text {
+            color: #888;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dosage Calculator</h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showSection('weight-based')">Weight-Based</button>
+            <button class="tab" onclick="showSection('concentration')">Concentration</button>
+            <button class="tab" onclick="showSection('drip-rate')">Drip Rate</button>
+            <button class="tab" onclick="showSection('tablet')">Tablet Count</button>
+        </div>
+
+        <!-- Weight-Based Dosage Calculator -->
+        <div id="weight-based" class="calculator-section active">
+            <div class="calculator-card">
+                <h2>Weight-Based Dosage</h2>
+                <p class="info-text">Calculate dosage based on patient weight</p>
+
+                <div class="form-group">
+                    <label for="patient-weight">Patient Weight</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="patient-weight" placeholder="Enter weight" step="0.1" min="0">
+                        <select id="weight-unit">
+                            <option value="kg">kg</option>
+                            <option value="lb">lb</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="dose-per-kg">Dose per kg (mg/kg)</label>
+                    <input type="number" id="dose-per-kg" placeholder="Enter dose per kg" step="0.01" min="0">
+                </div>
+
+                <button onclick="calculateWeightBased()">Calculate Dose</button>
+
+                <div id="weight-result" class="result">
+                    <div class="result-value" id="weight-dose-value">0 mg</div>
+                    <div class="result-label">Total Dose Required</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Concentration Calculator -->
+        <div id="concentration" class="calculator-section">
+            <div class="calculator-card">
+                <h2>Volume from Concentration</h2>
+                <p class="info-text">Calculate volume needed based on concentration</p>
+
+                <div class="form-group">
+                    <label for="desired-dose">Desired Dose (mg)</label>
+                    <input type="number" id="desired-dose" placeholder="Enter desired dose" step="0.1" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="concentration">Concentration (mg/mL)</label>
+                    <input type="number" id="concentration" placeholder="Enter concentration" step="0.1" min="0">
+                </div>
+
+                <button onclick="calculateConcentration()">Calculate Volume</button>
+
+                <div id="concentration-result" class="result">
+                    <div class="result-value" id="volume-value">0 mL</div>
+                    <div class="result-label">Volume to Administer</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drip Rate Calculator -->
+        <div id="drip-rate" class="calculator-section">
+            <div class="calculator-card">
+                <h2>IV Drip Rate</h2>
+                <p class="info-text">Calculate drops per minute for IV infusion</p>
+
+                <div class="form-group">
+                    <label for="total-volume">Total Volume (mL)</label>
+                    <input type="number" id="total-volume" placeholder="Enter total volume" step="1" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="infusion-time">Infusion Time (hours)</label>
+                    <input type="number" id="infusion-time" placeholder="Enter time in hours" step="0.5" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="drop-factor">Drop Factor (drops/mL)</label>
+                    <select id="drop-factor">
+                        <option value="10">10 drops/mL (Macro)</option>
+                        <option value="15">15 drops/mL (Macro)</option>
+                        <option value="20">20 drops/mL (Macro)</option>
+                        <option value="60">60 drops/mL (Micro)</option>
+                    </select>
+                </div>
+
+                <button onclick="calculateDripRate()">Calculate Drip Rate</button>
+
+                <div id="drip-result" class="result">
+                    <div class="result-value" id="drip-value">0 drops/min</div>
+                    <div class="result-label">Drip Rate</div>
+                    <div class="result-label" id="ml-per-hour" style="margin-top: 10px; font-weight: 500;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tablet Calculator -->
+        <div id="tablet" class="calculator-section">
+            <div class="calculator-card">
+                <h2>Tablet/Pill Count</h2>
+                <p class="info-text">Calculate number of tablets needed</p>
+
+                <div class="form-group">
+                    <label for="prescribed-dose">Prescribed Dose (mg)</label>
+                    <input type="number" id="prescribed-dose" placeholder="Enter prescribed dose" step="0.1" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="tablet-strength">Tablet Strength (mg per tablet)</label>
+                    <input type="number" id="tablet-strength" placeholder="Enter tablet strength" step="0.1" min="0">
+                </div>
+
+                <button onclick="calculateTablets()">Calculate Tablets</button>
+
+                <div id="tablet-result" class="result">
+                    <div class="result-value" id="tablet-value">0</div>
+                    <div class="result-label">Tablets Required</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="warning">
+            <strong>Disclaimer:</strong> This calculator is for educational purposes only. Always verify calculations with a qualified healthcare professional before administering any medication. Double-check all dosages against official medical references.
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.calculator-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Mark clicked tab as active
+            event.target.classList.add('active');
+        }
+
+        function calculateWeightBased() {
+            const weight = parseFloat(document.getElementById('patient-weight').value);
+            const weightUnit = document.getElementById('weight-unit').value;
+            const dosePerKg = parseFloat(document.getElementById('dose-per-kg').value);
+
+            if (isNaN(weight) || isNaN(dosePerKg) || weight <= 0 || dosePerKg <= 0) {
+                alert('Please enter valid positive numbers');
+                return;
+            }
+
+            // Convert to kg if needed
+            const weightInKg = weightUnit === 'lb' ? weight * 0.453592 : weight;
+            const totalDose = weightInKg * dosePerKg;
+
+            document.getElementById('weight-dose-value').textContent = totalDose.toFixed(2) + ' mg';
+            document.getElementById('weight-result').classList.add('show');
+        }
+
+        function calculateConcentration() {
+            const desiredDose = parseFloat(document.getElementById('desired-dose').value);
+            const concentration = parseFloat(document.getElementById('concentration').value);
+
+            if (isNaN(desiredDose) || isNaN(concentration) || desiredDose <= 0 || concentration <= 0) {
+                alert('Please enter valid positive numbers');
+                return;
+            }
+
+            const volume = desiredDose / concentration;
+
+            document.getElementById('volume-value').textContent = volume.toFixed(2) + ' mL';
+            document.getElementById('concentration-result').classList.add('show');
+        }
+
+        function calculateDripRate() {
+            const totalVolume = parseFloat(document.getElementById('total-volume').value);
+            const infusionTime = parseFloat(document.getElementById('infusion-time').value);
+            const dropFactor = parseFloat(document.getElementById('drop-factor').value);
+
+            if (isNaN(totalVolume) || isNaN(infusionTime) || totalVolume <= 0 || infusionTime <= 0) {
+                alert('Please enter valid positive numbers');
+                return;
+            }
+
+            const infusionTimeMinutes = infusionTime * 60;
+            const dropsPerMinute = (totalVolume * dropFactor) / infusionTimeMinutes;
+            const mlPerHour = totalVolume / infusionTime;
+
+            document.getElementById('drip-value').textContent = Math.round(dropsPerMinute) + ' drops/min';
+            document.getElementById('ml-per-hour').textContent = '(' + mlPerHour.toFixed(1) + ' mL/hour)';
+            document.getElementById('drip-result').classList.add('show');
+        }
+
+        function calculateTablets() {
+            const prescribedDose = parseFloat(document.getElementById('prescribed-dose').value);
+            const tabletStrength = parseFloat(document.getElementById('tablet-strength').value);
+
+            if (isNaN(prescribedDose) || isNaN(tabletStrength) || prescribedDose <= 0 || tabletStrength <= 0) {
+                alert('Please enter valid positive numbers');
+                return;
+            }
+
+            const tabletsNeeded = prescribedDose / tabletStrength;
+
+            document.getElementById('tablet-value').textContent = tabletsNeeded.toFixed(2) + ' tablets';
+            document.getElementById('tablet-result').classList.add('show');
+        }
+    </script>
+</body>
+</html>
